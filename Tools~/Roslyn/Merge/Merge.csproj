@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Not built. build.ps1 only restores this project, to fetch the pinned ILRepack that merges
+    Not built. Build.proj only restores this project, to fetch the pinned ILRepack that merges
     the facade with Roslyn. ILRepack is a build tool and is not part of the package's output.
   -->
 

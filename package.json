@@ -2,7 +2,7 @@
   "name": "com.hitbox.code",
   "version": "0.1.0",
   "displayName": "Hitbox Code",
-  "description": "A code editor element for UI Toolkit that works in Editor inspectors and in runtime UI documents: syntax highlighting, line numbers, diagnostics, auto-indent, completion and an interactive console. Languages plug in through a small set of interfaces; Python and C# are included.",
+  "description": "A code editor for UI Toolkit, in Editor windows and runtime UI: syntax colouring, diagnostics, completion, folding and a console. Python and C# are included; more languages plug in.",
   "unity": "6000.0",
   "unityRelease": "0f1",
   "keywords": ["code editor", "syntax highlighting", "ui toolkit", "scripting", "console"],
@@ -14,8 +14,8 @@
   "changelogUrl": "https://github.com/kristianduke/unity-code-editor/blob/main/CHANGELOG.md",
   "licensesUrl": "https://github.com/kristianduke/unity-code-editor/blob/main/LICENSE.md",
   "dependencies": {
-    "com.unity.modules.imgui": "1.0.0",
-    "com.unity.modules.uielements": "1.0.0"
+    "com.unity.ext.nunit": "2.0.5",
+    "com.unity.test-framework": "1.6.0"
   },
   "samples": [
     {

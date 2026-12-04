@@ -17,8 +17,12 @@ The DLL is marked for the Editor only and is never part of a player build.
 Needs the .NET SDK 6 or newer and access to nuget.org.
 
 ```
-powershell -ExecutionPolicy Bypass -File build.ps1
+dotnet msbuild Build.proj
 ```
+
+`Build.proj` is an MSBuild project rather than a script, so the package ships no executable
+files. ILRepack is a .NET Framework program, so the merge runs on Windows (or under Mono). To
+build somewhere other than the package, add `-p:OutputDll=<path>`.
 
 - `Facade/` is the facade's source. Its public surface uses only plain types.
 - `Facade/packages.lock.json` and `Merge/packages.lock.json` pin every package, by version and

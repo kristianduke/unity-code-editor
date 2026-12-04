@@ -1,0 +1,81 @@
+<Project DefaultTargets="Build">
+
+  <!--
+    Builds Hitbox.Code.Roslyn.dll: the facade in Facade/, merged with Roslyn and Roslyn's own
+    dependencies into one assembly in which only the facade's types are public.
+
+      dotnet msbuild Build.proj
+
+    Needs the .NET SDK (6 or newer) and access to nuget.org. Packages are restored exactly as
+    recorded in the two packages.lock.json files, content hashes included, so a changed package
+    fails the build instead of slipping in. The work is done in a temporary folder; nothing is
+    left in the package but the DLL and its hash.
+
+    Output: ../../Editor/CSharp.Roslyn/Plugins/Hitbox.Code.Roslyn.dll, or -p:OutputDll=<path>.
+    The hash is written to Hitbox.Code.Roslyn.dll.sha256 only when building to that default.
+  -->
+
+  <PropertyGroup>
+    <Here>$(MSBuildThisFileDirectory)</Here>
+    <DefaultOutput>$([System.IO.Path]::GetFullPath('$(Here)..\..\Editor\CSharp.Roslyn\Plugins\Hitbox.Code.Roslyn.dll'))</DefaultOutput>
+    <OutputDll Condition="'$(OutputDll)' == ''">$(DefaultOutput)</OutputDll>
+    <Work>$([System.IO.Path]::Combine($([System.IO.Path]::GetTempPath()), 'HitboxCodeRoslyn-$([System.Guid]::NewGuid().ToString(N))'))</Work>
+    <Packages>$(Work)\packages</Packages>
+    <Built>$(Work)\Facade\bin</Built>
+    <Merged>$(Work)\out\Hitbox.Code.Roslyn.dll</Merged>
+    <ILRepack>$(Packages)\ilrepack\2.0.34\tools\ILRepack.exe</ILRepack>
+    <ReferenceLibraries>$(Packages)\netstandard.library\2.0.3\build\netstandard2.0\ref</ReferenceLibraries>
+    <Quiet>--nologo -v q</Quiet>
+  </PropertyGroup>
+
+  <Target Name="Build">
+    <ItemGroup>
+      <Sources Include="$(Here)Facade\**\*;$(Here)Merge\**\*" Exclude="$(Here)**\bin\**;$(Here)**\obj\**" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(Sources)" DestinationFolder="$(Work)\$([MSBuild]::MakeRelative('$(Here)', '%(Sources.RootDir)%(Sources.Directory)'))" />
+
+    <Message Importance="high" Text="Restoring the pinned packages..." />
+    <Exec Command="dotnet restore &quot;$(Work)\Facade\Hitbox.Code.Roslyn.csproj&quot; --locked-mode --packages &quot;$(Packages)&quot; $(Quiet)" />
+    <Exec Command="dotnet restore &quot;$(Work)\Merge\Merge.csproj&quot; --locked-mode --packages &quot;$(Packages)&quot; $(Quiet)" />
+
+    <Message Importance="high" Text="Building the facade..." />
+    <Exec Command="dotnet build &quot;$(Work)\Facade\Hitbox.Code.Roslyn.csproj&quot; -c Release --no-restore $(Quiet) -o &quot;$(Built)&quot;" />
+
+    <Error Condition="!Exists('$(ILRepack)')" Text="ILRepack was not found at $(ILRepack)." />
+
+    <ItemGroup>
+      <Others Include="$(Built)\*.dll" Exclude="$(Built)\Hitbox.Code.Roslyn.dll" />
+    </ItemGroup>
+
+    <!-- The facade goes first: the first assembly gives the result its identity and its
+         attributes, and /internalize leaves only its types public. The others follow in name
+         order, so the merge is the same every time. -->
+    <PropertyGroup>
+      <OthersSorted>@(Others->'%(Filename)%(Extension)')</OthersSorted>
+      <OthersArguments>@(Others->'&quot;%(FullPath)&quot;', ' ')</OthersArguments>
+    </PropertyGroup>
+
+    <Message Importance="high" Text="Merging the facade with $(OthersSorted)" />
+    <MakeDir Directories="$(Work)\out" />
+    <Exec Command="&quot;$(ILRepack)&quot; /internalize /ndebug &quot;/out:$(Merged)&quot; &quot;/lib:$(ReferenceLibraries)&quot; &quot;$(Built)\Hitbox.Code.Roslyn.dll&quot; $(OthersArguments)" />
+
+    <Copy SourceFiles="$(Merged)" DestinationFiles="$(OutputDll)" />
+    <GetFileHash Files="$(OutputDll)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="Hash" />
+    </GetFileHash>
+    <WriteLinesToFile Condition="'$(OutputDll)' == '$(DefaultOutput)'" File="$(Here)Hitbox.Code.Roslyn.dll.sha256" Lines="$(Hash.ToLowerInvariant())  Hitbox.Code.Roslyn.dll" Overwrite="true" Encoding="ascii" />
+
+    <Message Importance="high" Text="Wrote $(OutputDll)" />
+    <Message Importance="high" Text="SHA-256 $(Hash.ToLowerInvariant())" />
+
+    <CallTarget Targets="CleanWork" />
+
+    <OnError ExecuteTargets="CleanWork" />
+  </Target>
+
+  <Target Name="CleanWork">
+    <RemoveDir Directories="$(Work)" />
+  </Target>
+
+</Project>

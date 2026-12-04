@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The facade over Roslyn that Hitbox Code's C# analysis uses. build.ps1 merges it with
+    The facade over Roslyn that Hitbox Code's C# analysis uses. Build.proj merges it with
     Roslyn and Roslyn's own dependencies into one Hitbox.Code.Roslyn.dll, in which only the
     types in this project stay public. Nothing named Microsoft.* or System.* is exported, so
     the DLL cannot collide with another copy of Roslyn or of those libraries in a project.
