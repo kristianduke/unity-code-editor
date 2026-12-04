@@ -1,0 +1,752 @@
+/*
+ * Hitbox Code editor.
+ *
+ * Every colour is a custom property on .hb-code, so a project re-themes the editor by setting
+ * those properties in its own stylesheet instead of fighting these selectors. Token colours
+ * are read from --hb-code-token-<kind>, where <kind> is the token kind's name in lower case;
+ * a kind registered by a language falls back to the kind it named when it has none of its own.
+ *
+ * The font is a custom property too: --hb-code-font, a font file or a font asset. The editor
+ * applies it itself, because for a font file it has to build the font asset in order to set
+ * the width of a tab. Setting -unity-font-definition on the editor has no effect.
+ *
+ * Popups (the message shown for an underlined mistake) are added to the root of the panel so
+ * that a small editor cannot clip them. They are therefore not inside .hb-code; a stylesheet
+ * that re-themes the editor should give .hb-code-popup the same properties.
+ *
+ * The console (.hb-code-console) reads the same properties, and its input is an editor inside
+ * it, so one set of colours given to both selectors themes the two alike.
+ */
+
+.hb-code,
+.hb-code-popup,
+.hb-code-console {
+    --hb-code-font: url("JetBrainsMonoNL-Regular.ttf");
+    --hb-code-font-size: 13px;
+
+    --hb-code-background: #1E1E1E;
+    --hb-code-text: #D4D4D4;
+    --hb-code-caret: #AEAFAD;
+    --hb-code-selection: rgba(38, 79, 120, 0.85);
+    --hb-code-current-line: rgba(255, 255, 255, 0.045);
+    --hb-code-gutter-background: #1E1E1E;
+    --hb-code-gutter-text: #858585;
+    --hb-code-gutter-text-current: #C6C6C6;
+
+    --hb-code-token-keyword: #569CD6;
+    --hb-code-token-identifier: #9CDCFE;
+    --hb-code-token-type: #4EC9B0;
+    --hb-code-token-function: #DCDCAA;
+    --hb-code-token-string: #CE9178;
+    --hb-code-token-number: #B5CEA8;
+    --hb-code-token-comment: #6A9955;
+    --hb-code-token-operator: #D4D4D4;
+    --hb-code-token-punctuation: #A0A0A0;
+    --hb-code-token-preprocessor: #9B9B9B;
+    --hb-code-token-decorator: #DCDCAA;
+    --hb-code-token-builtin: #4FC1FF;
+    --hb-code-token-error: #F44747;
+
+    --hb-code-error: #F44747;
+    --hb-code-warning: #CCA700;
+    --hb-code-info: #3794FF;
+    --hb-code-hint: #A0A0A0;
+
+    --hb-code-popup-background: #252526;
+    --hb-code-popup-border: #454545;
+    --hb-code-popup-text: #CCCCCC;
+
+    --hb-code-breakpoint: #E51400;
+    --hb-code-execution-line: rgba(55, 148, 255, 0.10);
+    --hb-code-execution-line-paused: rgba(255, 204, 0, 0.16);
+    --hb-code-execution-marker: #3794FF;
+    --hb-code-execution-marker-paused: #FFCC00;
+
+    --hb-code-scrollbar-thumb: rgba(121, 121, 121, 0.40);
+    --hb-code-scrollbar-thumb-hover: rgba(150, 150, 150, 0.60);
+    --hb-code-scrollbar-thumb-active: rgba(191, 191, 191, 0.55);
+
+    --hb-code-fold-toggle: #8C8C8C;
+    --hb-code-fold-toggle-hover: #C5C5C5;
+    --hb-code-fold-placeholder: rgba(255, 255, 255, 0.09);
+    --hb-code-fold-placeholder-hover: rgba(255, 255, 255, 0.16);
+    --hb-code-fold-placeholder-text: #A0A0A0;
+    --hb-code-indent-guide: rgba(255, 255, 255, 0.09);
+    --hb-code-indent-guide-active: rgba(255, 255, 255, 0.26);
+}
+
+.hb-code {
+    flex-direction: row;
+    flex-grow: 1;
+    min-height: 40px;
+    overflow: hidden;
+    background-color: var(--hb-code-background);
+}
+
+.hb-code--light {
+    --hb-code-background: #FFFFFF;
+    --hb-code-text: #1F1F1F;
+    --hb-code-caret: #000000;
+    --hb-code-selection: rgba(173, 214, 255, 0.85);
+    --hb-code-current-line: rgba(0, 0, 0, 0.04);
+    --hb-code-gutter-background: #FFFFFF;
+    --hb-code-gutter-text: #8A8A8A;
+    --hb-code-gutter-text-current: #1F1F1F;
+
+    --hb-code-token-keyword: #0000FF;
+    --hb-code-token-identifier: #001080;
+    --hb-code-token-type: #267F99;
+    --hb-code-token-function: #795E26;
+    --hb-code-token-string: #A31515;
+    --hb-code-token-number: #098658;
+    --hb-code-token-comment: #008000;
+    --hb-code-token-operator: #1F1F1F;
+    --hb-code-token-punctuation: #505050;
+    --hb-code-token-preprocessor: #808080;
+    --hb-code-token-decorator: #795E26;
+    --hb-code-token-builtin: #0070C1;
+    --hb-code-token-error: #CD3131;
+
+    --hb-code-error: #E51400;
+    --hb-code-warning: #BF8803;
+    --hb-code-info: #1A85FF;
+    --hb-code-hint: #6C6C6C;
+
+    --hb-code-popup-background: #F3F3F3;
+    --hb-code-popup-border: #C8C8C8;
+    --hb-code-popup-text: #1F1F1F;
+
+    --hb-code-breakpoint: #E51400;
+    --hb-code-execution-line: rgba(26, 133, 255, 0.10);
+    --hb-code-execution-line-paused: rgba(255, 200, 0, 0.28);
+    --hb-code-execution-marker: #1A85FF;
+    --hb-code-execution-marker-paused: #D9A400;
+
+    --hb-code-scrollbar-thumb: rgba(100, 100, 100, 0.35);
+    --hb-code-scrollbar-thumb-hover: rgba(100, 100, 100, 0.55);
+    --hb-code-scrollbar-thumb-active: rgba(0, 0, 0, 0.55);
+
+    --hb-code-fold-toggle: #8A8A8A;
+    --hb-code-fold-toggle-hover: #424242;
+    --hb-code-fold-placeholder: rgba(0, 0, 0, 0.07);
+    --hb-code-fold-placeholder-hover: rgba(0, 0, 0, 0.13);
+    --hb-code-fold-placeholder-text: #6C6C6C;
+    --hb-code-indent-guide: rgba(0, 0, 0, 0.1);
+    --hb-code-indent-guide-active: rgba(0, 0, 0, 0.3);
+}
+
+/* Everything that draws code or line numbers shares one font, size and text generator, so
+   that a line number sits exactly beside its line. The font itself is inherited from the
+   editor element. The generator is named outright because the Editor and the runtime do not
+   agree on a default, and the two space lines differently. */
+.hb-code .hb-code__text,
+.hb-code .hb-code__line-number {
+    -unity-font-style: normal;
+    -unity-text-generator: standard;
+    font-size: var(--hb-code-font-size);
+    white-space: pre;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.hb-code .hb-code__text {
+    color: var(--hb-code-text);
+    padding-left: 4px;
+    padding-right: 24px;
+}
+
+/* The caret and the selection are the text field's own, so they take Unity's properties. */
+.hb-code .hb-code__field,
+.hb-code .hb-code__field > .unity-base-text-field__input,
+.hb-code .hb-code__field .hb-code__text {
+    --unity-cursor-color: var(--hb-code-caret);
+    --unity-selection-color: var(--hb-code-selection);
+}
+
+.hb-code__gutter {
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: var(--hb-code-gutter-background);
+}
+
+.hb-code__gutter--hidden {
+    display: none;
+}
+
+.hb-code .hb-code__line-number {
+    position: absolute;
+    left: 0;
+    right: 0;
+    padding-left: 8px;
+    padding-right: 10px;
+    -unity-text-align: upper-right;
+    color: var(--hb-code-gutter-text);
+}
+
+.hb-code .hb-code__line-number--current {
+    color: var(--hb-code-gutter-text-current);
+}
+
+/* A line number takes the colour of the worst thing reported on its line. */
+.hb-code .hb-code__line-number--warning {
+    color: var(--hb-code-warning);
+}
+
+.hb-code .hb-code__line-number--error {
+    color: var(--hb-code-error);
+}
+
+.hb-code__scroll {
+    flex-grow: 1;
+}
+
+/* A two-way scroll view shrinks its viewport to fit short content. The editor's viewport has
+   to fill the editor whatever the text, so that a click below the last line still lands. */
+.hb-code__scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport {
+    align-self: stretch;
+}
+
+.hb-code__canvas {
+    flex-shrink: 0;
+}
+
+.hb-code__current-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: none;
+    background-color: var(--hb-code-current-line);
+}
+
+.hb-code--focused .hb-code__current-line--shown {
+    display: flex;
+}
+
+/* The line a debugged script is on: a faint band while it runs, a stronger one where it stopped. */
+.hb-code__execution-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: var(--hb-code-execution-line);
+}
+
+.hb-code__execution-line--paused {
+    background-color: var(--hb-code-execution-line-paused);
+}
+
+/* Breakpoints and the execution marker sit in the strip the gutter gains on its left. */
+.hb-code__breakpoint,
+.hb-code__execution-marker {
+    position: absolute;
+    left: 4px;
+    width: 9px;
+    height: 9px;
+}
+
+.hb-code__breakpoint {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    background-color: var(--hb-code-breakpoint);
+}
+
+/* A wide chevron: rounded on the right, square on the left. */
+.hb-code__execution-marker {
+    left: 2px;
+    width: 12px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-top-left-radius: 1px;
+    border-bottom-left-radius: 1px;
+    background-color: var(--hb-code-execution-marker);
+}
+
+.hb-code__execution-marker--paused {
+    background-color: var(--hb-code-execution-marker-paused);
+}
+
+/*
+ * Folding. The arrows have a strip on the gutter's right, between the line numbers and the
+ * text. They appear while the pointer is over the gutter; a folded line's arrow always shows.
+ */
+.hb-code.hb-code--folding .hb-code__line-number {
+    padding-right: 24px;
+}
+
+.hb-code__fold-toggle {
+    position: absolute;
+    right: 3px;
+    width: 12px;
+    height: 12px;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+
+.hb-code__gutter:hover .hb-code__fold-toggle,
+.hb-code__fold-toggle--folded {
+    opacity: 1;
+}
+
+/* Two sides of a small square, turned: pointing down when open, right when folded. */
+.hb-code__fold-chevron {
+    width: 5px;
+    height: 5px;
+    margin-top: -2px;
+    border-right-width: 1.5px;
+    border-bottom-width: 1.5px;
+    border-color: var(--hb-code-fold-toggle);
+    rotate: 45deg;
+}
+
+.hb-code__fold-toggle--folded > .hb-code__fold-chevron {
+    margin-top: 0;
+    margin-left: -2px;
+    rotate: -45deg;
+}
+
+.hb-code__gutter:hover .hb-code__fold-chevron {
+    border-color: var(--hb-code-fold-toggle-hover);
+}
+
+/* The "…" after a folded line. Clicking it unfolds. */
+.hb-code .hb-code__fold-placeholder {
+    position: absolute;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 5px;
+    padding-right: 5px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: var(--hb-code-font-size);
+    -unity-font-style: normal;
+    -unity-text-align: middle-center;
+    color: var(--hb-code-fold-placeholder-text);
+    background-color: var(--hb-code-fold-placeholder);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+.hb-code .hb-code__fold-placeholder:hover {
+    background-color: var(--hb-code-fold-placeholder-hover);
+}
+
+/*
+ * Scroll bars: a thin rounded thumb on a clear track, with no arrow buttons, in the editor's
+ * own colours. Shared by the editor, the console and the completion list.
+ */
+.hb-code .unity-scroller,
+.hb-code-console .unity-scroller,
+.hb-code-popup .unity-scroller {
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hb-code .unity-scroller--vertical,
+.hb-code-console .unity-scroller--vertical,
+.hb-code-popup .unity-scroller--vertical {
+    width: 12px;
+    min-width: 12px;
+}
+
+.hb-code .unity-scroller--horizontal,
+.hb-code-console .unity-scroller--horizontal,
+.hb-code-popup .unity-scroller--horizontal {
+    height: 12px;
+    min-height: 12px;
+}
+
+.hb-code .unity-scroller__low-button,
+.hb-code .unity-scroller__high-button,
+.hb-code-console .unity-scroller__low-button,
+.hb-code-console .unity-scroller__high-button,
+.hb-code-popup .unity-scroller__low-button,
+.hb-code-popup .unity-scroller__high-button {
+    display: none;
+}
+
+.hb-code .unity-scroller__slider,
+.hb-code-console .unity-scroller__slider,
+.hb-code-popup .unity-scroller__slider {
+    flex-grow: 1;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.hb-code .unity-scroller .unity-base-slider__input,
+.hb-code-console .unity-scroller .unity-base-slider__input,
+.hb-code-popup .unity-scroller .unity-base-slider__input {
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.hb-code .unity-scroller .unity-base-slider__tracker,
+.hb-code-console .unity-scroller .unity-base-slider__tracker,
+.hb-code-popup .unity-scroller .unity-base-slider__tracker {
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hb-code .unity-scroller .unity-base-slider__dragger-border,
+.hb-code-console .unity-scroller .unity-base-slider__dragger-border,
+.hb-code-popup .unity-scroller .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.hb-code .unity-scroller .unity-base-slider__dragger,
+.hb-code-console .unity-scroller .unity-base-slider__dragger,
+.hb-code-popup .unity-scroller .unity-base-slider__dragger {
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background-color: var(--hb-code-scrollbar-thumb);
+    transition-property: background-color;
+    transition-duration: 0.12s;
+}
+
+/* The thumb is inset from the track's edges, so it reads as floating over the text. */
+.hb-code .unity-scroller--vertical .unity-base-slider__dragger,
+.hb-code-console .unity-scroller--vertical .unity-base-slider__dragger,
+.hb-code-popup .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 3px;
+    width: 6px;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.hb-code .unity-scroller--horizontal .unity-base-slider__dragger,
+.hb-code-console .unity-scroller--horizontal .unity-base-slider__dragger,
+.hb-code-popup .unity-scroller--horizontal .unity-base-slider__dragger {
+    top: 3px;
+    height: 6px;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.hb-code .unity-scroller:hover .unity-base-slider__dragger,
+.hb-code-console .unity-scroller:hover .unity-base-slider__dragger,
+.hb-code-popup .unity-scroller:hover .unity-base-slider__dragger {
+    background-color: var(--hb-code-scrollbar-thumb-hover);
+}
+
+.hb-code .unity-scroller .unity-base-slider__dragger:active,
+.hb-code-console .unity-scroller .unity-base-slider__dragger:active,
+.hb-code-popup .unity-scroller .unity-base-slider__dragger:active {
+    background-color: var(--hb-code-scrollbar-thumb-active);
+}
+
+/* The wavy underlines. Covers the canvas; the editor works out where each one goes. */
+.hb-code__diagnostics,
+.hb-code__indent-guides {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.hb-code-popup {
+    position: absolute;
+    max-width: 520px;
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: var(--hb-code-popup-border);
+    border-right-color: var(--hb-code-popup-border);
+    border-top-color: var(--hb-code-popup-border);
+    border-bottom-color: var(--hb-code-popup-border);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    background-color: var(--hb-code-popup-background);
+}
+
+.hb-code-popup .hb-code-popup__message {
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    padding-left: 6px;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-left-width: 2px;
+    border-left-color: var(--hb-code-info);
+    font-size: 12px;
+    white-space: normal;
+    color: var(--hb-code-popup-text);
+}
+
+.hb-code-popup .hb-code-popup__message--hint {
+    border-left-color: var(--hb-code-hint);
+}
+
+.hb-code-popup .hb-code-popup__message--warning {
+    border-left-color: var(--hb-code-warning);
+}
+
+.hb-code-popup .hb-code-popup__message--error {
+    border-left-color: var(--hb-code-error);
+}
+
+/*
+ * The completion list is a popup too: same box, its own rows. The font is the editor's, set
+ * by the editor because it is the one that built it.
+ */
+.hb-code-popup.hb-code-completion {
+    min-width: 180px;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.hb-code-completion__row {
+    flex-direction: row;
+    align-items: center;
+    padding-left: 4px;
+    padding-right: 10px;
+}
+
+.hb-code-completion__row:hover {
+    background-color: var(--hb-code-current-line);
+}
+
+.hb-code-completion__row--selected,
+.hb-code-completion__row--selected:hover {
+    background-color: var(--hb-code-selection);
+}
+
+.hb-code-completion .hb-code-completion__kind,
+.hb-code-completion .hb-code-completion__label,
+.hb-code-completion .hb-code-completion__detail {
+    -unity-font-style: normal;
+    -unity-text-generator: standard;
+    font-size: var(--hb-code-font-size);
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    white-space: pre;
+    color: var(--hb-code-popup-text);
+}
+
+.hb-code-completion .hb-code-completion__kind {
+    width: 18px;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+    color: var(--hb-code-hint);
+}
+
+.hb-code-completion .hb-code-completion__kind--keyword {
+    color: var(--hb-code-token-keyword);
+}
+
+.hb-code-completion .hb-code-completion__kind--variable {
+    color: var(--hb-code-token-identifier);
+}
+
+.hb-code-completion .hb-code-completion__kind--function {
+    color: var(--hb-code-token-function);
+}
+
+.hb-code-completion .hb-code-completion__kind--type {
+    color: var(--hb-code-token-type);
+}
+
+.hb-code-completion .hb-code-completion__kind--module {
+    color: var(--hb-code-token-builtin);
+}
+
+.hb-code-completion .hb-code-completion__kind--property {
+    color: var(--hb-code-token-identifier);
+}
+
+.hb-code-completion .hb-code-completion__kind--snippet {
+    color: var(--hb-code-token-string);
+}
+
+.hb-code-completion .hb-code-completion__label {
+    flex-shrink: 0;
+    padding-left: 2px;
+}
+
+.hb-code-completion .hb-code-completion__detail {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    padding-left: 16px;
+    -unity-text-align: middle-right;
+    color: var(--hb-code-hint);
+}
+
+/* The colour layer of the overlay colourizer: drawn over the field, never picked. */
+.hb-code .hb-code__color-layer {
+    position: absolute;
+    left: 0;
+}
+
+.hb-code--overlay .hb-code__field .hb-code__text {
+    color: rgba(0, 0, 0, 0);
+}
+
+/* The text field is only an input surface here: no box, no padding, nothing of its own. */
+.hb-code .hb-code__field {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.hb-code .hb-code__field > .unity-base-text-field__input {
+    background-color: rgba(0, 0, 0, 0);
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/*
+ * The console: output above, a prompt and an editor for the input below, all in one scroll
+ * view so the prompt follows the output as it does in a terminal.
+ */
+.hb-code-console {
+    flex-grow: 1;
+    min-height: 60px;
+    overflow: hidden;
+    background-color: var(--hb-code-background);
+}
+
+.hb-code-console__scroll {
+    flex-grow: 1;
+}
+
+.hb-code-console__scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    padding-top: 4px;
+    padding-bottom: 6px;
+}
+
+.hb-code-console .hb-code-console__entry,
+.hb-code-console .hb-code-console__prompt {
+    -unity-font-style: normal;
+    -unity-text-generator: standard;
+    font-size: var(--hb-code-font-size);
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 0;
+    padding-bottom: 0;
+    color: var(--hb-code-text);
+    --unity-selection-color: var(--hb-code-selection);
+}
+
+/* Output wraps: a long line is more use folded than cut off. */
+.hb-code-console .hb-code-console__entry {
+    white-space: pre-wrap;
+}
+
+.hb-code-console .hb-code-console__entry--error {
+    color: var(--hb-code-error);
+}
+
+.hb-code-console .hb-code-console__entry--result {
+    color: var(--hb-code-token-number);
+}
+
+.hb-code-console .hb-code-console__entry--echo {
+    color: var(--hb-code-gutter-text);
+}
+
+.hb-code-console__input-row {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.hb-code-console__input-row--hidden {
+    display: none;
+}
+
+.hb-code-console .hb-code-console__prompt {
+    flex-shrink: 0;
+    padding-right: 0;
+    white-space: pre;
+    color: var(--hb-code-gutter-text);
+}
+
+.hb-code-console__input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* The input is part of the console, not a box inside it. */
+.hb-code-console .hb-code {
+    min-height: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hb-code-console .hb-code .hb-code__text {
+    padding-left: 0;
+}
+
+.hb-code-console .hb-code .hb-code__current-line {
+    display: none;
+}

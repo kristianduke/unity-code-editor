@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The facade over Roslyn that Hitbox Code's C# analysis uses. build.ps1 merges it with
+    Roslyn and Roslyn's own dependencies into one Hitbox.Code.Roslyn.dll, in which only the
+    types in this project stay public. Nothing named Microsoft.* or System.* is exported, so
+    the DLL cannot collide with another copy of Roslyn or of those libraries in a project.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>Hitbox.Code.Roslyn</AssemblyName>
+    <RootNamespace>Hitbox.Code.Roslyn</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- Restore exactly the packages, and package contents, recorded in packages.lock.json. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <InformationalVersion>0.1.0 (Roslyn 4.10.0)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Company>Hitbox</Company>
+    <Product>Hitbox Code</Product>
+    <AssemblyTitle>Hitbox Code C# analysis</AssemblyTitle>
+    <Description>C# analysis for Hitbox Code. Contains the .NET Compiler Platform (Roslyn) 4.10.0 and its dependencies, MIT licence; see Third-Party Notices.txt.</Description>
+    <Copyright>Copyright (c) Hitbox. Contains software copyright (c) .NET Foundation and Contributors.</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="[4.10.0]" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+{
+    "name": "Hitbox.Code.CSharp.ScriptInspector.Editor",
+    "rootNamespace": "Hitbox.Code.CSharp.Editor",
+    "references": ["Hitbox.Code", "Hitbox.Code.Editor", "Hitbox.Code.CSharp", "Hitbox.Code.CSharp.Editor"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": ["HITBOX_CODE_SCRIPT_INSPECTOR"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

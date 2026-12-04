@@ -1,0 +1,14 @@
+{
+    "name": "Hitbox.Code.CSharp.Editor",
+    "rootNamespace": "Hitbox.Code.CSharp.Editor",
+    "references": ["Hitbox.Code", "Hitbox.Code.Editor", "Hitbox.Code.CSharp"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

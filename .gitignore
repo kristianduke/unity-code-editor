@@ -1,0 +1,10 @@
+# Build output of the Roslyn bundle tooling
+Tools~/**/bin/
+Tools~/**/obj/
+
+# Editors and operating systems
+.vs/
+.idea/
+*.csproj.user
+.DS_Store
+Thumbs.db

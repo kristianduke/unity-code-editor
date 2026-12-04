@@ -1,0 +1,14 @@
+{
+    "name": "Hitbox.Code.Python",
+    "rootNamespace": "Hitbox.Code.Python",
+    "references": ["Hitbox.Code"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

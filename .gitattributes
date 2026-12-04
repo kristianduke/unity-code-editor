@@ -1,0 +1,6 @@
+# Files are stored exactly as they are: no line-ending conversion, so .meta files, the
+# font and the Roslyn bundle (whose SHA-256 is recorded in Tools~/Roslyn) never change.
+* -text
+*.dll binary
+*.ttf binary
+*.png binary

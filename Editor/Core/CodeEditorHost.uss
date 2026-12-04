@@ -1,0 +1,85 @@
+/*
+ * The frame the Unity Editor puts round a code editor: a bar with the file's name and its
+ * Save and Revert buttons, and a banner for warnings. Colours come from the Editor's own theme
+ * so the frame matches whichever skin is in use.
+ */
+
+.hb-code-host {
+    flex-grow: 1;
+    min-height: 80px;
+}
+
+.hb-code-host__toolbar {
+    flex-shrink: 0;
+}
+
+.hb-code-host__name {
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    margin-left: 6px;
+    margin-right: 6px;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.hb-code-host__note {
+    -unity-text-align: middle-left;
+    margin-left: 4px;
+    margin-right: 6px;
+    opacity: 0.65;
+}
+
+.hb-code-host__problems {
+    color: var(--unity-colors-warning-text);
+}
+
+.hb-code-host__problems--error {
+    color: var(--unity-colors-error-text);
+}
+
+.hb-code-host__banner {
+    display: none;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 4px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-helpbox-border);
+    background-color: var(--unity-colors-helpbox-background);
+}
+
+.hb-code-host__banner--shown {
+    display: flex;
+}
+
+.hb-code-host__banner-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+/* The console under the text, and the line between the two that is dragged to resize it. */
+.hb-code-host__splitter {
+    display: none;
+    flex-shrink: 0;
+    height: 4px;
+    cursor: resize-vertical;
+    border-top-width: 1px;
+    border-top-color: var(--unity-colors-toolbar-border);
+    background-color: var(--unity-colors-toolbar-background);
+}
+
+.hb-code-host__console {
+    display: none;
+    flex-shrink: 0;
+    height: 180px;
+}
+
+.hb-code-host__splitter.hb-code-host__console--shown,
+.hb-code-host__console.hb-code-host__console--shown {
+    display: flex;
+}
+

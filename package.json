@@ -1,0 +1,32 @@
+{
+  "name": "com.hitbox.code",
+  "version": "0.1.0",
+  "displayName": "Hitbox Code",
+  "description": "A code editor element for UI Toolkit that works in Editor inspectors and in runtime UI documents: syntax highlighting, line numbers, diagnostics, auto-indent, completion and an interactive console. Languages plug in through a small set of interfaces; Python and C# are included.",
+  "unity": "6000.3",
+  "unityRelease": "0f1",
+  "keywords": ["code editor", "syntax highlighting", "ui toolkit", "scripting", "console"],
+  "author": {
+    "name": "Hitbox"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/kristianduke/unity-code-editor/blob/main/Documentation~/index.md",
+  "changelogUrl": "https://github.com/kristianduke/unity-code-editor/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/kristianduke/unity-code-editor/blob/main/LICENSE.md",
+  "dependencies": {
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "Runtime Console",
+      "description": "A code editor and an interactive console in a runtime UI document. Runs Python when the Hitbox Python package is installed.",
+      "path": "Samples~/RuntimeConsole"
+    },
+    {
+      "displayName": "Custom Language",
+      "description": "Adds JSON to the editor in two short files, as a starting point for a language of your own.",
+      "path": "Samples~/CustomLanguage"
+    }
+  ]
+}

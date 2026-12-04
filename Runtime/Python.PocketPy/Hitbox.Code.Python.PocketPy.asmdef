@@ -1,0 +1,20 @@
+{
+    "name": "Hitbox.Code.Python.PocketPy",
+    "rootNamespace": "Hitbox.Code.Python.PocketPy",
+    "references": ["Hitbox.Code", "Hitbox.Code.Python", "Hitbox.Python"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["HITBOX_PYTHON"],
+    "versionDefines": [
+        {
+            "name": "com.hitbox.python",
+            "expression": "0.1.0",
+            "define": "HITBOX_PYTHON"
+        }
+    ],
+    "noEngineReferences": false
+}

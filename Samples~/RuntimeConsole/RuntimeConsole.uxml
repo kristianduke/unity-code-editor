@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hb="Hitbox.Code">
+    <ui:Style src="RuntimeConsole.uss" />
+    <ui:VisualElement name="root" class="sample">
+        <ui:VisualElement class="sample__bar">
+            <ui:Label text="Hitbox Code" class="sample__title" />
+            <ui:Button name="pythonTab" text="Python" class="sample__tab" />
+            <ui:Button name="csharpTab" text="C#" class="sample__tab" />
+            <ui:VisualElement class="sample__spacer" />
+            <ui:Button name="runButton" text="Run" />
+            <ui:Button name="themeButton" text="Light" />
+        </ui:VisualElement>
+        <hb:CodeEditorElement name="editor" language="python" class="sample__editor" />
+        <ui:Label name="note" class="sample__note" />
+        <hb:CodeConsoleElement name="console" language="python" class="sample__console" />
+    </ui:VisualElement>
+</ui:UXML>

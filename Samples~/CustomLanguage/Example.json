@@ -1,0 +1,9 @@
+{
+  "name": "Training Dummy",
+  "health": 250,
+  "armour": 0.35,
+  "respawns": true,
+  "drops": null,
+  "tags": ["target", "practice"],
+  "position": { "x": 4, "y": 0, "z": -2.5e1 }
+}
