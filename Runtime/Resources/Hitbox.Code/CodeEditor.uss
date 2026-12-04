@@ -200,8 +200,13 @@
     color: var(--hb-code-error);
 }
 
+/* The scroll view takes the width it is given and never asks for the width of its text: a long
+   line is scrolled to, not made room for. Sized from its content, the editor would grow with
+   its longest line, and two editors in a row would keep resizing each other, since the canvas
+   is as wide as the view. */
 .hb-code__scroll {
     flex-grow: 1;
+    flex-basis: 0;
 }
 
 /* A two-way scroll view shrinks its viewport to fit short content. The editor's viewport has
