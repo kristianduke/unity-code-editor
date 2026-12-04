@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Supports Unity 6.0 (6000.0) and newer. Before 6000.3, where a text field cannot say where an
+  arbitrary character is drawn, marks are placed on the monospaced grid.
 - Text model: `CodeDocument` with line index, undo and redo, and thread-safe `DocumentSnapshot`.
 - Language registry and the service interfaces a language can implement (tokenizer, diagnostics,
   indentation, completion, execution, interactive session).

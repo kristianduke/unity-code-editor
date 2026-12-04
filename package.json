@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "displayName": "Hitbox Code",
   "description": "A code editor element for UI Toolkit that works in Editor inspectors and in runtime UI documents: syntax highlighting, line numbers, diagnostics, auto-indent, completion and an interactive console. Languages plug in through a small set of interfaces; Python and C# are included.",
-  "unity": "6000.3",
+  "unity": "6000.0",
   "unityRelease": "0f1",
   "keywords": ["code editor", "syntax highlighting", "ui toolkit", "scripting", "console"],
   "author": {

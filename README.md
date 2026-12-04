@@ -7,7 +7,7 @@ a small set of interfaces.
 
 ## Requirements
 
-- Unity 6000.3 or newer.
+- Unity 6.0 (6000.0) or newer. Tested on 6000.0.85f2, 6000.3.30f1, 6000.5.8f1 and 6000.6.5f1.
 - Desktop keyboard and mouse. Touch keyboards and WebGL input are not supported yet.
 
 Checking and running Python needs the separate Hitbox Python package (`com.hitbox.python`).

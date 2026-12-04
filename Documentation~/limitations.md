@@ -7,6 +7,12 @@
   thousand lines and has not been tuned for files far larger than that.
 - **Fonts.** Use a monospaced font. Columns, the underlines and the completion list are
   placed by character width.
+- **Unity 6.0 to 6.2.** These versions cannot say where an arbitrary character is drawn, so
+  the editor places the caret's line, underlines, fold markers and indent guides on the
+  monospaced grid. A character from a fallback font (an emoji, some scripts) is often wider
+  than one column, and on its line those marks then fall a little to the left of the text.
+  Text is coloured by the overlay before Unity 6.5 (see
+  [How colours reach the text](editor-element.md#how-colours-reach-the-text)).
 - **C#.** C# is coloured from the text alone. In the Unity Editor a script is checked by the
   bundled compiler as it is typed: its syntax by default, and every compile error with
   **Know the whole project** on. Warnings appear only after a save. Completion of members after

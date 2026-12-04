@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -18,6 +19,11 @@ namespace Hitbox.Code
         private const int LineHeightSamples = 8;
         private const int MaxRevealAttempts = 4;
         private const int MaxScrollRestoreAttempts = 20;
+        private const int MetricCount = 100;
+
+        // A hundred characters, and a hundred lines, measured to find the font's metrics.
+        private static readonly string MetricColumns = new string('0', MetricCount);
+        private static readonly string MetricLines = string.Join("\n", Enumerable.Repeat("0", MetricCount));
 
         private readonly List<float> _lineBottoms = new List<float>();
         private readonly List<Label> _lineLabels = new List<Label>();
@@ -62,9 +68,11 @@ namespace Hitbox.Code
             _lineBottoms.Clear();
         }
 
-        // A first estimate of the line height and character width, as soon as the font is
-        // known. Measuring rounds to whole pixels, so the line height is refined from real
-        // caret positions once the text has been laid out.
+        // The line height and character width, as soon as the font is known. Measuring rounds
+        // to whole pixels, so a long run of characters and of lines is measured and divided:
+        // the rounding is then a hundredth of a pixel per character or line. Where the field
+        // can say where any index is drawn (Unity 6000.3 and newer) the line height is also
+        // refined from real caret positions once the text has been laid out.
         private void EnsureMetrics()
         {
             if (!_metricsDirty || !(_text.resolvedStyle.fontSize > 0f)) return;
@@ -72,15 +80,15 @@ namespace Hitbox.Code
             const VisualElement.MeasureMode free = VisualElement.MeasureMode.Undefined;
 
             float one = _text.MeasureTextSize("0", 0f, free, 0f, free).y;
-            float two = _text.MeasureTextSize("0\n0", 0f, free, 0f, free).y;
-            float ten = _text.MeasureTextSize("0000000000", 0f, free, 0f, free).x;
+            float many = _text.MeasureTextSize(MetricLines, 0f, free, 0f, free).y;
+            float wide = _text.MeasureTextSize(MetricColumns, 0f, free, 0f, free).x;
 
             // Before the first layout some versions of Unity measure nothing (NaN). Keep the
             // fallback metrics and measure again on the next tick.
-            if (!IsUsable(one) || !IsUsable(two) || !IsUsable(ten)) return;
+            if (!IsUsable(one) || !IsUsable(many) || !IsUsable(wide)) return;
 
             _metricsDirty = false;
-            _charWidth = ten / 10f;
+            _charWidth = wide / MetricCount;
 
             _gutterDigits = 0;
             _decorDirty = true;
@@ -88,7 +96,7 @@ namespace Hitbox.Code
             // Styles resolve again for reasons that leave the font alone (gaining focus is
             // one). The estimate must then not replace the exact height found since: the two
             // differ by a fraction of a pixel, which far down a long file is many lines.
-            float estimate = two - one;
+            float estimate = (many - one) / (MetricCount - 1);
 
             if (estimate <= 1f || Math.Abs(estimate - _lineHeightEstimate) < 0.01f) return;
 
@@ -238,7 +246,7 @@ namespace Hitbox.Code
             if (longest < 0) return;
 
             int end = _document.GetLineSpan(longest).End;
-            float width = _textOffset.x + _fieldSelection.GetCursorPositionFromStringIndex(_window.ToFieldIndex(end)).x + _text.resolvedStyle.paddingRight;
+            float width = _textOffset.x + GetCaretPosition(end).x + Finite(_text.resolvedStyle.paddingRight);
 
             // Only ever widened while the same document is shown. Narrowing it as shorter
             // lines scroll in would make the horizontal scrollbar jump about.
@@ -302,7 +310,7 @@ namespace Hitbox.Code
             {
                 int start = _document.GetLineSpan(_window.GetLine(windowLine)).Start;
 
-                bottom = _fieldSelection.GetCursorPositionFromStringIndex(_window.ToFieldIndex(start)).y;
+                bottom = GetCaretPosition(start).y;
                 _lineBottoms[windowLine] = bottom;
             }
 
@@ -333,9 +341,16 @@ namespace Hitbox.Code
         {
             if (_layoutCurrent && _windowValid && _window.Contains(offset))
             {
-                return _textOffset.x + _fieldSelection.GetCursorPositionFromStringIndex(_window.ToFieldIndex(offset)).x;
+                return _textOffset.x + GetCaretPosition(offset).x;
             }
 
+            return _textOffset.x + Finite(_text.resolvedStyle.paddingLeft) + CountColumns(offset) * _charWidth;
+        }
+
+        // How many columns of the monospaced grid lie before an offset on its line, with tabs
+        // reaching to the next tab stop.
+        private int CountColumns(int offset)
+        {
             int start = offset - _document.GetPosition(offset).Column;
             int tab = _indentOptions.TabSize;
             var columns = 0;
@@ -345,7 +360,41 @@ namespace Hitbox.Code
                 columns = _document[i] == '\t' ? (columns / tab + 1) * tab : columns + 1;
             }
 
-            return _textOffset.x + _text.resolvedStyle.paddingLeft + columns * _charWidth;
+            return columns;
+        }
+
+        /// <summary>
+        /// Where the field draws the caret's lower end before a document offset, in the text
+        /// element's space. The offset must be on a line the field holds.
+        /// </summary>
+        private Vector2 GetCaretPosition(int offset)
+        {
+#if UNITY_6000_3_OR_NEWER
+            return _fieldSelection.GetCursorPositionFromStringIndex(_window.ToFieldIndex(offset));
+#else
+            return GetGridCaretPosition(offset);
+#endif
+        }
+
+        /// <summary>
+        /// Where the caret before an offset falls on the grid of a monospaced font: columns
+        /// times the character width across, rows times the line height down.
+        /// </summary>
+        /// <remarks>
+        /// Before Unity 6000.3 a text field can only say where its own caret is, not where any
+        /// other index is drawn, so every position is worked out this way. It is exact for text
+        /// a monospaced font draws one column per character; a character from a fallback font
+        /// (an emoji, some scripts) can be wider, and the rest of its line is then drawn a little
+        /// further right than reported.
+        /// </remarks>
+        internal Vector2 GetGridCaretPosition(int offset)
+        {
+            int line = _document.GetPosition(offset).Line;
+            int windowLine = _folds.LineToRow(line) - _window.FirstRow;
+            float x = Finite(_text.resolvedStyle.paddingLeft) + CountColumns(offset) * _charWidth;
+            float y = Finite(_text.resolvedStyle.paddingTop) + (windowLine + 1) * _lineHeight;
+
+            return new Vector2(x, y);
         }
 
         private void OnScrolled(float value)
