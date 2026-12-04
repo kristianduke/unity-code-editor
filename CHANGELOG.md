@@ -37,7 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Thin, rounded scroll bars in the editor's colours (`--hb-code-scrollbar-thumb` and its hover and
   active variants) for the editor, the console and the completion list.
 - Two ways of colouring text, chosen with `CodeEditorElement.ColorizerMode`: recolouring glyphs
-  as they are meshed (Unity 6000.3 and newer) and a rich-text overlay that works everywhere.
+  as they are meshed (Unity 6000.5 and newer) and a rich-text overlay that works everywhere.
 - JetBrains Mono (no ligatures) as the default code font, replaceable with the
   `--hb-code-font` USS property. Hard tabs are drawn as wide as `IndentOptions.TabSize` says.
 - Diagnostics: `AnalysisScheduler` runs a language's `IDiagnosticProvider`s after typing pauses,

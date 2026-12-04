@@ -120,7 +120,8 @@ field.
 ## How colours reach the text
 
 `ColorizerMode.Auto` picks the fastest way the running version of Unity supports. On Unity
-6000.3 and newer that is `VertexTint`, which recolours the text field's own glyphs. `Overlay`
+6000.5 and newer that is `VertexTint`, which recolours the text field's own glyphs; earlier
+versions use `Overlay`. `Overlay`
 makes the field's text invisible and draws coloured text over it; it works everywhere and
 lays the text out twice. `None` shows plain text.
 

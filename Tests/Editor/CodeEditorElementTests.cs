@@ -42,7 +42,7 @@ namespace Hitbox.Code.Tests
             Assert.AreEqual(new CodeSelection(0, 7), editor.Selection);
         }
 
-#if UNITY_6000_3_OR_NEWER
+#if UNITY_6000_5_OR_NEWER
         [Test]
         public void VertexTint_ColoursTheLastLine_DespiteTheFieldsTrailingGlyph()
         {

@@ -492,7 +492,7 @@ namespace Hitbox.Code
 
             CodeColorizerMode mode = _colorizerMode;
 
-#if UNITY_6000_3_OR_NEWER
+#if UNITY_6000_5_OR_NEWER
             if (mode == CodeColorizerMode.Auto) mode = CodeColorizerMode.VertexTint;
 #else
             if (mode == CodeColorizerMode.Auto || mode == CodeColorizerMode.VertexTint) mode = CodeColorizerMode.Overlay;
@@ -500,7 +500,7 @@ namespace Hitbox.Code
 
             switch (mode)
             {
-#if UNITY_6000_3_OR_NEWER
+#if UNITY_6000_5_OR_NEWER
                 case CodeColorizerMode.VertexTint:
                     _colorizer = new VertexTintColorizer();
                     break;

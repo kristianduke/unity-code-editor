@@ -14,7 +14,8 @@ namespace Hitbox.Code
 
         /// <summary>
         /// Recolours the text field's own glyphs as they are meshed. One text mesh, no extra
-        /// elements. Needs Unity 6000.3 or newer.
+        /// elements. Needs Unity 6000.5 or newer, the first to say which line each glyph is
+        /// on; older versions use <see cref="Overlay"/> instead.
         /// </summary>
         VertexTint,
 
@@ -83,7 +84,7 @@ namespace Hitbox.Code
         #endregion
     }
 
-#if UNITY_6000_3_OR_NEWER
+#if UNITY_6000_5_OR_NEWER
     /// <summary>
     /// Colours code by rewriting the tint of each glyph's vertices as the text field meshes
     /// its text.
@@ -133,14 +134,16 @@ namespace Hitbox.Code
 
             if (editor == null || editor.Tokens == null) return;
 
+#if UNITY_6000_6_OR_NEWER
+            // Glyph.textRange, which says where in the text a glyph came from, is new in 6000.6.
+            // Before it, the Advanced generator's glyphs are matched by line like the Standard's.
             if (editor.TextElement.resolvedStyle.unityTextGenerator == TextGeneratorType.Advanced)
             {
                 TintByTextRange(editor, glyphs);
+                return;
             }
-            else
-            {
-                TintByLine(editor, glyphs);
-            }
+#endif
+            TintByLine(editor, glyphs);
         }
 
         private void TintByLine(CodeEditorElement editor, TextElement.GlyphsEnumerable glyphs)
@@ -214,6 +217,7 @@ namespace Hitbox.Code
             glyphs.Clear();
         }
 
+#if UNITY_6000_6_OR_NEWER
         private static void TintByTextRange(CodeEditorElement editor, TextElement.GlyphsEnumerable glyphs)
         {
             TextWindow window = editor.Window;
@@ -253,6 +257,7 @@ namespace Hitbox.Code
                 }
             }
         }
+#endif
 
         /// <summary>
         /// Whether a line's glyphs can be matched to its visible characters one for one.
@@ -294,7 +299,7 @@ namespace Hitbox.Code
     /// over a text field whose own text is made invisible.
     /// </summary>
     /// <remarks>
-    /// This is the only way to colour editable text before Unity 6000.3, and a fallback after
+    /// This is the only way to colour editable text before Unity 6000.5, and a fallback after
     /// it. The field still does all the editing; only its glyphs are hidden. The caret and the
     /// selection stay visible because they are drawn in their own colours, and the label lies
     /// over them so that selected text is not dimmed by the selection's colour.
