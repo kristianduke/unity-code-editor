@@ -67,9 +67,7 @@ namespace Hitbox.Code
         // caret positions once the text has been laid out.
         private void EnsureMetrics()
         {
-            if (!_metricsDirty || _text.resolvedStyle.fontSize <= 0f) return;
-
-            _metricsDirty = false;
+            if (!_metricsDirty || !(_text.resolvedStyle.fontSize > 0f)) return;
 
             const VisualElement.MeasureMode free = VisualElement.MeasureMode.Undefined;
 
@@ -77,7 +75,12 @@ namespace Hitbox.Code
             float two = _text.MeasureTextSize("0\n0", 0f, free, 0f, free).y;
             float ten = _text.MeasureTextSize("0000000000", 0f, free, 0f, free).x;
 
-            if (ten > 0f) _charWidth = ten / 10f;
+            // Before the first layout some versions of Unity measure nothing (NaN). Keep the
+            // fallback metrics and measure again on the next tick.
+            if (!IsUsable(one) || !IsUsable(two) || !IsUsable(ten)) return;
+
+            _metricsDirty = false;
+            _charWidth = ten / 10f;
 
             _gutterDigits = 0;
             _decorDirty = true;
@@ -134,8 +137,15 @@ namespace Hitbox.Code
             return true;
         }
 
+        // A measurement that can be used: a real number of pixels, not NaN or infinite.
+        private static bool IsUsable(float size)
+        {
+            return size > 0f && !float.IsInfinity(size);
+        }
+
         private void SetLineHeight(float lineHeight)
         {
+            if (!(lineHeight > 1f) || float.IsInfinity(lineHeight)) return;
             if (Math.Abs(lineHeight - _lineHeight) < 0.01f) return;
 
             // Keep the same line at the top of the screen across the change.
